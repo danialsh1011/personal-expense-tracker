@@ -5,7 +5,8 @@ from main import (
     load_expenses,
     save_expenses,
     delete_expense,
-    edit_expenses
+    edit_expenses,
+    show_expenses_by_category
 )
 
 
@@ -505,3 +506,63 @@ class TestEditExpense:
         mock_save.assert_called_once_with(expenses)
         mock_print.assert_any_call("Expense edited successfully!\n")
         assert expenses == expected
+
+
+class TestShowExpensesByCategory:
+    
+    def test_empty_expenses(self):
+        expenses = []
+        expected = {}
+        
+        result = show_expenses_by_category(expenses)
+        
+        assert result == expected
+        
+        
+    def test_single_expense(self):
+        expenses = [{"price": 100, "category": "Food", "description": "Pizza"}]
+        expected = {'Food': 100}
+        
+        result = show_expenses_by_category(expenses)
+        
+        assert result == expected
+        
+        
+    def test_multiple_expenses_same_category(self):
+        expenses = [
+            {"price": 100, "category": "Food", "description": "Pizza"},
+            {"price": 200, "category": "Food", "description": "Burger"},
+            {"price": 50, "category": "Food", "description": "Coffee"}
+        ]
+        expected = {'Food': 350}
+        
+        result = show_expenses_by_category(expenses)
+                
+        assert result == expected
+        
+        
+    def test_multiple_categories(self):
+        expenses = [
+            {"price": 100, "category": "Food", "description": "Pizza"},
+            {"price": 200, "category": "Transport", "description": "Taxi"},
+            {"price": 50, "category": "Food", "description": "Coffee"},
+            {"price": 300, "category": "Shopping", "description": "Shoes"}
+        ]
+        expected = {'Food': 150, 'Transport': 200, 'Shopping': 300}
+        
+        result = show_expenses_by_category(expenses)
+                
+        assert result == expected
+        
+        
+    def test_float_prices(self):
+        expenses = [
+            {"price": 10.5, "category": "Food", "description": "Pizza"},
+            {"price": 20.5, "category": "Food", "description": "Burger"},
+            {"price": 15.75, "category": "Transport", "description": "Taxi"}
+        ]
+        expected = {'Food': 31.0, 'Transport': 15.75}
+        
+        result = show_expenses_by_category(expenses)
+        
+        assert result == expected
