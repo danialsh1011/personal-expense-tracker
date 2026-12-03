@@ -6,7 +6,8 @@ from main import (
     save_expenses,
     delete_expense,
     edit_expenses,
-    show_expenses_by_category
+    show_expenses_by_category,
+    show_expenses
 )
 
 
@@ -566,3 +567,73 @@ class TestShowExpensesByCategory:
         result = show_expenses_by_category(expenses)
         
         assert result == expected
+        
+        
+class TestShowExpenses:
+    
+    def test_show_empty_expenses(self, capsys):
+        expenses = []
+        expected = "No expenses found.\n"
+        show_expenses(expenses)
+        
+        captured = capsys.readouterr()
+        assert captured.out == expected
+        
+        
+    def test_show_single_expense(self, capsys):
+        expenses = [
+            {
+                "price": 100,
+                "category": "Food",
+                "description": "Pizza",
+                "date": "2026-12-01"
+            }
+        ]
+        expected = (
+            "Expense 1\n"
+            "----------\n"
+            "Description: Pizza\n"
+            "Category: Food\n"
+            "Price: 100\n"
+            "Date: 2026-12-01\n\n"
+        )
+        show_expenses(expenses)
+        
+        captured = capsys.readouterr()
+        assert captured.out == expected
+    
+    
+    def test_show_multiple_expenses(self, capsys):
+        expenses = [
+            {
+                "price": 100,
+                "category": "Food",
+                "description": "Pizza",
+                "date": "2026-12-01"
+            },
+            {
+                "price": 200,
+                "category": "Transport",
+                "description": "Taxi",
+                "date": "2026-12-02"
+            }
+        ]
+        expected = (
+            "Expense 1\n"
+            "----------\n"
+            "Description: Pizza\n"
+            "Category: Food\n"
+            "Price: 100\n"
+            "Date: 2026-12-01\n\n"
+            "Expense 2\n"
+            "----------\n"
+            "Description: Taxi\n"
+            "Category: Transport\n"
+            "Price: 200\n"
+            "Date: 2026-12-02\n\n"
+        )
+
+        show_expenses(expenses)
+        
+        captured = capsys.readouterr()
+        assert captured.out == expected
