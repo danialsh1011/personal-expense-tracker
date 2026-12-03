@@ -7,7 +7,8 @@ from main import (
     delete_expense,
     edit_expenses,
     show_expenses_by_category,
-    show_expenses
+    show_expenses,
+    get_expense_date
 )
 
 
@@ -637,3 +638,40 @@ class TestShowExpenses:
         
         captured = capsys.readouterr()
         assert captured.out == expected
+        
+
+class TestGetExpenseDate:
+    
+    def test_empty_input(self):
+        with patch("builtins.input", return_value=""):
+            result = get_expense_date("2026-12-03")
+
+        assert result == "2026-12-03"
+        
+        
+    def test_valid_date(self):
+        with patch("builtins.input", return_value="2026-12-03"):
+            result = get_expense_date()
+
+        assert result == "2026-12-03"
+        
+        
+    def test_invalid_date(self):
+        with patch("builtins.input", side_effect=["2026-15-40", "2026-12-03"]):
+            with patch("builtins.print") as mock_print:
+                result = get_expense_date()
+        
+        mock_print.assert_called_once_with("Invalid date. Please use YYYY-MM-DD.")
+        assert result == "2026-12-03"
+
+
+    def test_default_current_date(self):
+        expected_date = "2026-12-03"
+
+        with patch("main.date") as mock_date:
+            mock_date.today.return_value.strftime.return_value = expected_date
+
+            with patch("builtins.input", return_value=""):
+                result = get_expense_date()
+
+        assert result == expected_date
