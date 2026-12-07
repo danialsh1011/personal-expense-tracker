@@ -8,7 +8,8 @@ from main import (
     edit_expenses,
     show_expenses_by_category,
     show_expenses,
-    get_expense_date
+    get_expense_date,
+    add_expense
 )
 
 
@@ -675,3 +676,135 @@ class TestGetExpenseDate:
                 result = get_expense_date()
 
         assert result == expected_date
+
+
+class TestAddExpense:
+    
+    def test_add_expense(self):
+        expenses = []
+        expected = [
+            {
+            "price": 150.0,
+            "category": "Food",
+            "description": "Lunch",
+            "date": "2026-12-07"
+            }
+        ]
+        
+        with patch("builtins.input", side_effect=["food", "lunch", "150"]):
+            with patch("main.get_expense_date", return_value="2026-12-07"):
+                with patch("main.save_expenses") as mock_save:
+                    add_expense(expenses)
+
+        mock_save.assert_called_once_with(expenses)
+        assert expenses == expected
+        
+        
+    def test_empty_category(self, capsys):
+        expenses = []
+        expected = [
+            {
+            "price": 150.0,
+            "category": "Food",
+            "description": "Lunch",
+            "date": "2026-12-07"
+            }
+        ]
+        
+        with patch("builtins.input", side_effect=["", "   ", "food", "lunch", "150"]):
+            with patch("main.get_expense_date", return_value="2026-12-07"):
+                with patch("main.save_expenses") as mock_save:
+                    add_expense(expenses)
+        
+        captured = capsys.readouterr()
+        assert captured.out.count("Invalid input!") == 2
+        mock_save.assert_called_once_with(expenses)
+        assert expenses == expected
+        
+        
+    def test_empty_description(self, capsys):
+        expenses = []
+        expected = [
+            {
+            "price": 150.0,
+            "category": "Food",
+            "description": "Lunch",
+            "date": "2026-12-07"
+            }
+        ]
+        
+        with patch("builtins.input", side_effect=["food", "", "   ", "lunch", "150"]):
+            with patch("main.get_expense_date", return_value="2026-12-07"):
+                with patch("main.save_expenses") as mock_save:
+                    add_expense(expenses)
+        
+        captured = capsys.readouterr()
+        assert captured.out.count("Invalid input!") == 2
+        mock_save.assert_called_once_with(expenses)
+        assert expenses == expected
+        
+        
+    def test_invalid_price(self, capsys):
+        expenses = []
+        expected = [
+            {
+            "price": 150.0,
+            "category": "Food",
+            "description": "Lunch",
+            "date": "2026-12-07"
+            }
+        ]
+        
+        with patch("builtins.input", side_effect=["food", "lunch", "abc", "150"]):
+            with patch("main.get_expense_date", return_value="2026-12-07"):
+                with patch("main.save_expenses") as mock_save:
+                    add_expense(expenses)
+        
+        captured = capsys.readouterr()
+        assert captured.out.count("Please enter a valid number.") == 1
+        mock_save.assert_called_once_with(expenses)
+        assert expenses == expected
+        
+        
+    def test_non_positive_price(self, capsys):
+        expenses = []
+        expected = [
+            {
+            "price": 150.0,
+            "category": "Food",
+            "description": "Lunch",
+            "date": "2026-12-07"
+            }
+        ]
+        
+        with patch("builtins.input", side_effect=["food", "lunch", "0", "-150", "150"]):
+            with patch("main.get_expense_date", return_value="2026-12-07"):
+                with patch("main.save_expenses") as mock_save:
+                    add_expense(expenses)
+        
+        captured = capsys.readouterr()
+        assert captured.out.count("Price must be positive. Try again.") == 2
+        mock_save.assert_called_once_with(expenses)
+        assert expenses == expected
+        
+        
+    def test_non_finite_price(self, capsys):
+        expenses = []
+        expected = [
+            {
+            "price": 150.0,
+            "category": "Food",
+            "description": "Lunch",
+            "date": "2026-12-07"
+            }
+        ]
+        
+        with patch("builtins.input", side_effect=["food", "lunch", "inf", "nan", "150"]):
+            with patch("main.get_expense_date", return_value="2026-12-07"):
+                with patch("main.save_expenses") as mock_save:
+                    add_expense(expenses)
+        
+        captured = capsys.readouterr()
+        assert captured.out.count("Price must be positive. Try again.") == 2
+        mock_save.assert_called_once_with(expenses)
+        assert expenses == expected

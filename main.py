@@ -43,7 +43,8 @@ def add_expense(expenses):
 
     expense_date = get_expense_date()
 
-    expense = {"price": price,
+    expense = {
+            "price": price,
             "category": category,
             "description": description,
             "date": expense_date
